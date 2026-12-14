@@ -33,10 +33,17 @@ def print_report(report: dict[str, object]) -> None:
 	print(f"Output: {report['output']}")
 	print(f"Measure only: {'yes' if report['measure_only'] else 'no'}")
 	print(f"Enabled passes: {', '.join(report['enabled_passes'])}")
-	print(f"Lines/chars: {metrics['before_lines']}/{metrics['before_characters']} -> {metrics['after_lines']}/{metrics['after_characters']}")
+	print(
+		f"Lines/chars: {metrics['before_lines']}/{metrics['before_characters']} -> "
+		f"{metrics['after_lines']}/{metrics['after_characters']}"
+	)
 	print(f"Source lines: {metrics['input_lines']} total; short-line ratio: {metrics['short_line_ratio']:.1%}")
 	print(f"Tags: {', '.join(metrics['tag_names']) if metrics['tag_names'] else 'none'}")
-	print(f"Figure debris: {metrics['figure_debris_candidates']} candidates, {metrics['figure_debris_removed_lines']} lines removed, {metrics['figure_debris_ambiguous_runs']} retained")
+	print(
+		f"Figure debris: {metrics['figure_debris_candidates']} candidates, "
+		f"{metrics['figure_debris_removed_lines']} lines removed, "
+		f"{metrics['figure_debris_ambiguous_runs']} retained"
+	)
 	print(f"Unresolved line-break hyphens: {metrics['unresolved_dehyphenation_candidates']} candidates")
 	for example in metrics["unresolved_dehyphenation_examples"]:
 		print(f"  Line {example['line']}: {example['prefix']}- / {example['continuation']}")
@@ -52,4 +59,7 @@ def print_report(report: dict[str, object]) -> None:
 			print(f"Tag operations: {metrics['tag_operations']}")
 		for pass_name, examples in metrics["removal_examples"].items():
 			first_example = examples[0]
-			print(f"Sample {pass_name} lines {first_example['line_start']}-{first_example['line_end']}: {first_example['preview']}")
+			print(
+				f"Sample {pass_name} lines {first_example['line_start']}-{first_example['line_end']}: "
+				f"{first_example['preview']}"
+			)

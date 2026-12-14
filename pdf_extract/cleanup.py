@@ -178,7 +178,9 @@ def build_frontmatter(input_path: pathlib.Path) -> str:
 	return frontmatter
 
 #============================================
-def build_warnings(results: list[pdf_extract.models.PageResult], score: dict[str, int | float | bool | str]) -> list[str]:
+def build_warnings(
+	results: list[pdf_extract.models.PageResult], score: dict[str, int | float | bool | str],
+) -> list[str]:
 	"""Build diagnostics that preserve reviewable output instead of raising errors."""
 	warnings: list[str] = []
 	if not results:
@@ -191,7 +193,9 @@ def build_warnings(results: list[pdf_extract.models.PageResult], score: dict[str
 	empty_pages = [result.page_number + 1 for result in results if not result.text]
 	if empty_pages:
 		warnings.append(f"Empty pages after extraction: {format_page_list(empty_pages)}.")
-	low_text_pages = [result.page_number + 1 for result in results if result.text and count_words(result.text) < LOW_TEXT_WORDS]
+	low_text_pages = [
+		result.page_number + 1 for result in results if result.text and count_words(result.text) < LOW_TEXT_WORDS
+	]
 	if low_text_pages:
 		warnings.append(f"Low-text pages after extraction: {format_page_list(low_text_pages)}.")
 	return warnings
@@ -209,7 +213,9 @@ def format_page_list(page_numbers: list[int]) -> str:
 	return page_text
 
 #============================================
-def result_report(input_path: pathlib.Path, output_path: pathlib.Path, result: pdf_extract.models.ConversionResult) -> dict:
+def result_report(
+	input_path: pathlib.Path, output_path: pathlib.Path, result: pdf_extract.models.ConversionResult,
+) -> dict:
 	"""Build a JSON-compatible report used for stdout and optional machine comparison."""
 	running_heads = [dataclasses.asdict(decision) for decision in result.running_heads]
 	removal_counts = collections.Counter(removal.pass_name for removal in result.removals)

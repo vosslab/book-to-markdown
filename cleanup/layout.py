@@ -133,7 +133,10 @@ def reflow(text: str) -> str:
 			flush()
 			flush_protected()
 			continue
-		if index in protected_source_lines or index in setext_lines or re.fullmatch(r"\s*(?:=+|-+)\s*", line) is not None or protected_line(line, in_fence):
+		if (
+			index in protected_source_lines or index in setext_lines
+			or re.fullmatch(r"\s*(?:=+|-+)\s*", line) is not None or protected_line(line, in_fence)
+		):
 			flush()
 			protected_block.append(line.rstrip())
 		else:

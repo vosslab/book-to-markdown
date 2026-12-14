@@ -63,7 +63,10 @@ def uppercase_edge_templates(line: str) -> list[str]:
 	"""Return short all-caps fragments that can be measured as page furniture."""
 	plain_line = re.sub(r"^#{1,6}\s+", "", line.strip())
 	plain_line = plain_line.replace("**", " ").replace("__", " ")
-	matches = re.findall(r"(?<![A-Z0-9])(?:[A-Z][A-Z0-9'&-]*(?![a-z]))(?:\s+[A-Z][A-Z0-9'&-]*(?![a-z]))+(?![A-Z0-9])", plain_line)
+	matches = re.findall(
+		r"(?<![A-Z0-9])(?:[A-Z][A-Z0-9'&-]*(?![a-z]))(?:\s+[A-Z][A-Z0-9'&-]*(?![a-z]))+(?![A-Z0-9])",
+		plain_line,
+	)
 	templates = [match.strip() for match in matches if len(match.strip()) <= RUNNING_HEAD_MAX_LENGTH]
 	return templates
 
@@ -194,7 +197,10 @@ def running_head_decisions(
 				"source_line_id": int(row["line_id"]),
 				"source": str(row["source"]),
 				"disposition": "delete" if is_furniture else "preserve",
-				"reason": "recurrent parity geometry with local body context" if is_furniture else "ambiguous or outside proven furniture group",
+				"reason": (
+					"recurrent parity geometry with local body context" if is_furniture
+					else "ambiguous or outside proven furniture group"
+				),
 				"bbox_x0": record_data[0],
 				"bbox_y0": record_data[1],
 				"bbox_x1": record_data[2],
@@ -206,7 +212,10 @@ def running_head_decisions(
 				"following_y": float(row["following_y"]) if row["following_y"] is not None else None,
 				"following_font_size": float(row["following_font_size"]) if row["following_font_size"] is not None else None,
 				"following_font_names": "|".join(row["following_font_names"]) if row["following_font_names"] else None,
-				"following_font_flags": ",".join(str(flag) for flag in row["following_font_flags"]) if row["following_font_flags"] else None,
+				"following_font_flags": (
+					",".join(str(flag) for flag in row["following_font_flags"])
+					if row["following_font_flags"] else None
+				),
 			})
 		pages = sorted({int(row["page"]) + 1 for row in rows})
 		decisions.append(pdf_extract.models.RunningHeadDecision(
@@ -384,7 +393,9 @@ def remove_running_heads(
 
 
 #============================================
-def remove_edge_page_numbers(results: list[pdf_extract.models.PageResult], removals: list[pdf_extract.models.Removal]) -> None:
+def remove_edge_page_numbers(
+	results: list[pdf_extract.models.PageResult], removals: list[pdf_extract.models.Removal],
+) -> None:
 	"""Remove leading and trailing bare Arabic or Roman page-number lines."""
 	for result in results:
 		provenance = result.line_provenance
@@ -427,7 +438,9 @@ def remove_edge_page_numbers(results: list[pdf_extract.models.PageResult], remov
 
 
 #============================================
-def remove_picture_blocks(results: list[pdf_extract.models.PageResult], removals: list[pdf_extract.models.Removal]) -> None:
+def remove_picture_blocks(
+	results: list[pdf_extract.models.PageResult], removals: list[pdf_extract.models.Removal],
+) -> None:
 	"""Remove PyMuPDF image placeholders and picture text without losing captions."""
 	for result in results:
 		original_text = result.text
@@ -436,7 +449,10 @@ def remove_picture_blocks(results: list[pdf_extract.models.PageResult], removals
 		line_index = 0
 		while line_index < len(lines):
 			if PICTURE_PLACEHOLDER_PATTERN.fullmatch(lines[line_index]):
-				removals.append(pdf_extract.models.Removal("images", result.page_number + 1, line_index + 1, lines[line_index], "PyMuPDF picture placeholder"))
+				removals.append(pdf_extract.models.Removal(
+					"images", result.page_number + 1, line_index + 1, lines[line_index],
+					"PyMuPDF picture placeholder",
+				))
 				picture_lines.add(line_index)
 				lines[line_index] = ""
 				line_index += 1
@@ -460,7 +476,9 @@ def remove_picture_blocks(results: list[pdf_extract.models.PageResult], removals
 				line_index += 1
 				continue
 			removed_text = "\n".join(lines[line_index:end_index + 1])
-			removals.append(pdf_extract.models.Removal("images", result.page_number + 1, line_index + 1, removed_text, "PyMuPDF picture text block"))
+			removals.append(pdf_extract.models.Removal(
+				"images", result.page_number + 1, line_index + 1, removed_text, "PyMuPDF picture text block",
+			))
 			prefix = lines[line_index][:start_match.start()].rstrip(" ")
 			suffix = lines[end_index][end_match.end():].lstrip(" ")
 			for picture_line in range(line_index, end_index + 1):
@@ -480,7 +498,10 @@ def remove_picture_blocks(results: list[pdf_extract.models.PageResult], removals
 				neighbor_index = number_index + direction
 				while 0 <= neighbor_index < len(lines) and not lines[neighbor_index].strip(" "):
 					if neighbor_index in picture_lines:
-						removals.append(pdf_extract.models.Removal("page_number", result.page_number + 1, number_index + 1, page_number_text, "page number adjacent to removed picture content"))
+						removals.append(pdf_extract.models.Removal(
+							"page_number", result.page_number + 1, number_index + 1, page_number_text,
+							"page number adjacent to removed picture content",
+						))
 						lines[number_index] = ""
 						break
 					neighbor_index += direction

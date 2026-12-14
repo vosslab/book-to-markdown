@@ -16,7 +16,9 @@ def parse_args() -> argparse.Namespace:
 	parser.add_argument("pdf", help="Input PDF file (landscape two-page spreads)")
 	parser.add_argument("output", help="Output text path (PAGE-marker separated)")
 	parser.add_argument("--dpi", type=int, default=200, help="Render resolution for OCR (default 200)")
-	parser.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 1), help="Parallel OCR workers (default 6)")
+	parser.add_argument(
+		"--workers", type=int, default=min(6, os.cpu_count() or 1), help="Parallel OCR workers (default 6)"
+	)
 	parser.add_argument("--pages", help="Zero-based PDF page subset, such as 0-5 or 0,5,10 (default: all)")
 	parser.add_argument("--tesseract", default="tesseract", help="Tesseract binary path (default: tesseract on PATH)")
 	args = parser.parse_args()

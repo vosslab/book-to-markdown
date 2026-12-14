@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-14
+
+### Fixes and Maintenance
+
+- Wrap overlong Python lines and remove an unused test import to restore repository hygiene checks.
+- Check the standalone PDF region inspector through its CLI instead of importing from `tools/`.
+
 ## 2026-12-04
 
 ### Fixes and Maintenance

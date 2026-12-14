@@ -305,7 +305,8 @@ def validate_text(path: pathlib.Path, text: str) -> list[ValidationIssue]:
 	for ln, bad in sorted(inline_unfenced.items()):
 		issues.append(ValidationIssue(
 			"code-not-fenced", path, ln,
-			f"unknown tags suggest code/XML that escaped its fence: {', '.join(sorted(bad))} - wrap in a code block or re-convert",
+			f"unknown tags suggest code/XML that escaped its fence: {', '.join(sorted(bad))} "
+			"- wrap in a code block or re-convert",
 		))
 	return issues
 

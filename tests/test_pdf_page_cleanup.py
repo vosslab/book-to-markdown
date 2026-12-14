@@ -5,7 +5,6 @@ import pathlib
 import pymupdf
 import pytest
 
-import cleanup.layout
 import pdf_extract.cleanup
 import pdf_extract.models
 import pdf_extract.ocr_text
@@ -90,8 +89,14 @@ def test_running_heads_keep_unique_numbered_openers_and_remove_repeated_labels()
 			embedded_words=10,
 			ocr_words=0,
 			line_provenance=[
-				pdf_extract.models.PageLineProvenance(label, 0, "raw_text", bbox=(0.1, 0.06, 0.5, 0.08), font_size=8, font_names=("Header-Bold",), font_flags=(20,)),
-				pdf_extract.models.PageLineProvenance(f"Unique prose {chr(65 + index)}.", 1, "raw_text", bbox=(0.1, 0.105, 0.8, 0.125), font_size=12, font_names=("Body-Regular",), font_flags=(4,)),
+				pdf_extract.models.PageLineProvenance(
+					label, 0, "raw_text", bbox=(0.1, 0.06, 0.5, 0.08), font_size=8,
+					font_names=("Header-Bold",), font_flags=(20,),
+				),
+				pdf_extract.models.PageLineProvenance(
+					f"Unique prose {chr(65 + index)}.", 1, "raw_text", bbox=(0.1, 0.105, 0.8, 0.125),
+					font_size=12, font_names=("Body-Regular",), font_flags=(4,),
+				),
 			],
 		)
 		for index, label in enumerate(labels)
@@ -201,8 +206,14 @@ def test_running_heads_preserve_differently_scaled_chapter_and_glossary_openers(
 			line_bbox = (left, 0.09, left + 0.3, 0.09 + font_size / 666)
 			text = f"{heading}\nBody prose page {page_number}."
 			provenance = [
-				pdf_extract.models.PageLineProvenance(heading, 0, "raw_text", bbox=line_bbox, font_size=font_size, font_names=("Header-Bold",), font_flags=(20,)),
-				pdf_extract.models.PageLineProvenance(f"Body prose page {page_number}.", 1, "raw_text", bbox=(0.1, 0.12, 0.8, 0.15), font_size=10, font_names=("Body-Regular",), font_flags=(4,)),
+				pdf_extract.models.PageLineProvenance(
+					heading, 0, "raw_text", bbox=line_bbox, font_size=font_size,
+					font_names=("Header-Bold",), font_flags=(20,),
+				),
+				pdf_extract.models.PageLineProvenance(
+					f"Body prose page {page_number}.", 1, "raw_text", bbox=(0.1, 0.12, 0.8, 0.15),
+					font_size=10, font_names=("Body-Regular",), font_flags=(4,),
+				),
 			]
 			pages.append(pdf_extract.models.PageResult(page_number, text, "raw_text", 10, 0, provenance))
 		removals: list[pdf_extract.models.Removal] = []
@@ -391,7 +402,10 @@ def test_running_heads_preserve_ambiguous_metadata_free_and_non_edge_text() -> N
 	pages: list[pdf_extract.models.PageResult] = []
 	for page_number in range(4):
 		provenance = [
-			pdf_extract.models.PageLineProvenance(line, line_number, "raw_text", bbox=(0.1, 0.25 + 0.08 * line_number, 0.8, 0.28 + 0.08 * line_number), font_size=12)
+			pdf_extract.models.PageLineProvenance(
+				line, line_number, "raw_text", bbox=(0.1, 0.25 + 0.08 * line_number, 0.8, 0.28 + 0.08 * line_number),
+				font_size=12,
+			)
 			for line_number, line in enumerate(lines)
 		]
 		pages.append(pdf_extract.models.PageResult(page_number, "\n".join(lines), "raw_text", 10, 0, provenance))
@@ -406,15 +420,21 @@ def test_running_heads_preserve_ambiguous_metadata_free_and_non_edge_text() -> N
 		if page_number == 0:
 			text = "==> picture [100 x 80] intentionally omitted <==\n" + heading + "\nGlossary definitions follow."
 			provenance = [
-				pdf_extract.models.PageLineProvenance("==> picture [100 x 80] intentionally omitted <==", 0, "raw_text", bbox=(0.1, 0.08, 0.4, 0.2)),
+				pdf_extract.models.PageLineProvenance(
+					"==> picture [100 x 80] intentionally omitted <==", 0, "raw_text", bbox=(0.1, 0.08, 0.4, 0.2),
+				),
 				pdf_extract.models.PageLineProvenance(heading, 1, "raw_text", bbox=(0.1, 0.24, 0.7, 0.29), font_size=22),
-				pdf_extract.models.PageLineProvenance("Glossary definitions follow.", 2, "raw_text", bbox=(0.1, 0.34, 0.8, 0.37), font_size=11),
+				pdf_extract.models.PageLineProvenance(
+					"Glossary definitions follow.", 2, "raw_text", bbox=(0.1, 0.34, 0.8, 0.37), font_size=11,
+				),
 			]
 		else:
 			text = heading + "\nGlossary entry continues."
 			provenance = [
 				pdf_extract.models.PageLineProvenance(heading, 0, "raw_text", bbox=(0.1, 0.06, 0.6, 0.08), font_size=9),
-				pdf_extract.models.PageLineProvenance("Glossary entry continues.", 1, "raw_text", bbox=(0.1, 0.105, 0.8, 0.125), font_size=11),
+				pdf_extract.models.PageLineProvenance(
+					"Glossary entry continues.", 1, "raw_text", bbox=(0.1, 0.105, 0.8, 0.125), font_size=11,
+				),
 			]
 		heading_pages.append(pdf_extract.models.PageResult(page_number, text, "raw_text", 10, 0, provenance))
 	removals = []

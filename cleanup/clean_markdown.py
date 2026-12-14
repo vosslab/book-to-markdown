@@ -621,7 +621,9 @@ def is_label_atom(line: str) -> bool:
 
 
 #============================================
-def remove_figure_debris(text: str, removals: list[Removal], min_lines: int, caption_window: int) -> tuple[str, dict[str, int]]:
+def remove_figure_debris(
+	text: str, removals: list[Removal], min_lines: int, caption_window: int,
+) -> tuple[str, dict[str, int]]:
 	"""Remove only caption-backed floods of diagram labels outside protected blocks."""
 	lines = text.splitlines()
 	remove_indices: set[int] = set()
@@ -662,10 +664,17 @@ def remove_figure_debris(text: str, removals: list[Removal], min_lines: int, cap
 			end = start
 			while end + 1 in remove_indices:
 				end += 1
-			record(removals, "figure-debris", "caption-backed diagram label run", "\n".join(lines[start:end + 1]), start + 1, end + 1)
+			record(
+				removals, "figure-debris", "caption-backed diagram label run",
+				"\n".join(lines[start:end + 1]), start + 1, end + 1,
+			)
 			start = end + 1
 	kept = [line for number, line in enumerate(lines) if number not in remove_indices]
-	metrics = {"figure_debris_candidates": candidates, "figure_debris_removed_lines": len(remove_indices), "figure_debris_ambiguous_runs": ambiguous}
+	metrics = {
+		"figure_debris_candidates": candidates,
+		"figure_debris_removed_lines": len(remove_indices),
+		"figure_debris_ambiguous_runs": ambiguous,
+	}
 	return "\n".join(kept), metrics
 
 
@@ -738,7 +747,9 @@ def symbol_findings(text: str) -> list[dict[str, object]]:
 
 
 #============================================
-def clean_text(text: str, skipped: set[str], min_lines: int, caption_window: int) -> tuple[str, list[Removal], dict[str, object]]:
+def clean_text(
+	text: str, skipped: set[str], min_lines: int, caption_window: int,
+) -> tuple[str, list[Removal], dict[str, object]]:
 	"""Run enabled passes and return output, audit records, and measurements."""
 	removals: list[Removal] = []
 	text = repair_trailing_fence_text(text, removals)
@@ -854,7 +865,10 @@ def main() -> None:
 	report = cleanup.reporting.build_report(
 		input_path, output_path, metrics, skipped, args, args.lines is not None, PASS_NAMES,
 	)
-	json_path = pathlib.Path(args.json_report) if args.json_report else output_path.with_suffix(output_path.suffix + ".report.json")
+	json_path = (
+		pathlib.Path(args.json_report) if args.json_report
+		else output_path.with_suffix(output_path.suffix + ".report.json")
+	)
 	if not args.measure or args.json_report:
 		json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="ascii")
 	if not args.measure:

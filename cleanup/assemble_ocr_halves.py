@@ -48,7 +48,8 @@ LEAD_JUNK = re.compile(r"^[\s\|\_\-~=.,:;»«*#&%$@+^`()\[\]\\/]+")
 
 # 1-3 character OCR debris tokens that never carry prose meaning
 JUNK_TOKENS = frozenset(
-	"ES EES EE OS EO ED DY E S SS SCC CSC CS C D 0 00 OE SE SO O P PP L LL T TT A AA I II V VV X J F B H M N R W G K Q U Y Z".split()
+	("ES EES EE OS EO ED DY E S SS SCC CSC CS C D 0 00 OE SE SO O P PP L LL T TT "
+	"A AA I II V VV X J F B H M N R W G K Q U Y Z").split()
 )
 
 ASCII_MAP = {
@@ -74,7 +75,9 @@ SENTENCE_END = (".", "!", "?", ":", ";", "\u201d", "\u2019", '"')
 def parse_args() -> argparse.Namespace:
 	"""Parse command-line arguments for half-OCR assembly."""
 	parser = argparse.ArgumentParser(description="Assemble half-page OCR text into clean Markdown")
-	parser.add_argument("-i", "--input", required=True, help="PAGE-marker-separated halves text from pdf_ocr_spread_halves.py")
+	parser.add_argument(
+		"-i", "--input", required=True, help="PAGE-marker-separated halves text from pdf_ocr_spread_halves.py"
+	)
 	parser.add_argument("-o", "--output", required=True, help="Output Markdown path")
 	parser.add_argument("-c", "--config", required=True, help="Book config JSON (chapters, running heads, front matter)")
 	args = parser.parse_args()

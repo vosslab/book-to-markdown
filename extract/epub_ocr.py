@@ -56,7 +56,10 @@ def main() -> None:
 
     title = os.path.splitext(os.path.basename(epub))[0]
     with open(out_md, "w") as fh:
-        fh.write(f"---\ntitle: \"{title}\"\nsource: \"{os.path.basename(epub)}\"\nnote: \"OCR of image-scan EPUB\"\n---\n\n# {title}\n")
+        fh.write(
+            f"---\ntitle: \"{title}\"\nsource: \"{os.path.basename(epub)}\"\n"
+            f"note: \"OCR of image-scan EPUB\"\n---\n\n# {title}\n"
+        )
         fh.write("\n".join(chunks))
     print(f"DONE -> {out_md} ({os.path.getsize(out_md)} bytes)", flush=True)
 
